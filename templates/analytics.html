@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Analytics — Project Portal</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .grid { display:grid; grid-template-columns: 1fr 1fr; gap:20px; }
+    .chart-card { padding:12px; background:white; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,0.04); }
+    .top-row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="nav-title">Project Portal</div>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/faculty">Faculty</a>
+      <a href="/auth/logout">Logout</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="top-row">
+      <h2>Analytics Dashboard</h2>
+      <div>
+        <button id="darkToggle" class="btn">Toggle Dark</button>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:16px;">
+      <div class="chart-card">
+        <h4>Projects by Department</h4>
+        <canvas id="deptChart"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <h4>Projects by Status</h4>
+        <canvas id="statusChart"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <h4>Guide Distribution</h4>
+        <canvas id="guideChart"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <h4>Projects Progress (Top 10)</h4>
+        <canvas id="progressChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    async function loadStats(){
+      const res = await fetch('/api/stats');
+      const j = await res.json();
+
+      // dept
+      const deptLabels = Object.keys(j.by_department);
+      const deptData = Object.values(j.by_department);
+      new Chart(document.getElementById('deptChart').getContext('2d'), {
+        type: 'bar',
+        data: { labels: deptLabels, datasets: [{ label: 'Projects', data: deptData }] },
+        options: { responsive:true, maintainAspectRatio:false }
+      });
+
+      // status
+      const statusLabels = Object.keys(j.by_status);
+      const statusData = Object.values(j.by_status);
+      new Chart(document.getElementById('statusChart').getContext('2d'), {
+        type: 'pie',
+        data: { labels: statusLabels, datasets: [{ data: statusData }] },
+        options: { responsive:true, maintainAspectRatio:false }
+      });
+
+      // guide
+      const guideLabels = Object.keys(j.by_guide).slice(0,12);
+      const guideData = Object.values(j.by_guide).slice(0,12);
+      new Chart(document.getElementById('guideChart').getContext('2d'), {
+        type: 'bar',
+        data: { labels: guideLabels, datasets: [{ label:'Projects', data:guideData }] },
+        options: { responsive:true, maintainAspectRatio:false }
+      });
+
+      // progress top 10
+      const sorted = j.project_progress.sort((a,b)=> b.percent - a.percent).slice(0,10);
+      const pLabels = sorted.map(x=> x.project_id);
+      const pData = sorted.map(x=> x.percent);
+      new Chart(document.getElementById('progressChart').getContext('2d'), {
+        type: 'horizontalBar' in Chart ? 'horizontalBar' : 'bar', // fallback
+        data: { labels:pLabels, datasets:[{ label:'% Complete', data:pData }] },
+        options: { responsive:true, maintainAspectRatio:false, scales:{ x:{ max:100 } } }
+      });
+    }
+
+    loadStats();
+
+    // wire dark toggle to localStorage (if you also add darkmode.js, this integrates)
+    document.getElementById('darkToggle').addEventListener('click', ()=>{
+      localStorage.theme = (localStorage.theme === 'dark') ? 'light' : 'dark';
+      location.reload();
+    });
+  </script>
+</body>
+</html>

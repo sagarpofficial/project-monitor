@@ -1,0 +1,69 @@
+:root{
+  --bg: #f7fafc;
+  --card: #ffffff;
+  --text: #111827;
+  --muted: #6b7280;
+  --primary: #2563eb;
+}
+[data-theme="dark"]{
+  --bg: #0b1020;
+  --card: #07101a;
+  --text: #e6eefc;
+  --muted: #9aa6bf;
+  --primary: #3b82f6;
+}
+body { background: var(--bg); color: var(--text); }
+.card, table, .chart-card { background: var(--card); color: var(--text); }
+.navbar { background: var(--primary); }
+a { color: var(--primary); }
+
+
+
+/* static/css/style.css */
+body {
+  font-family: Inter, Arial, sans-serif;
+  background:#f7fafc;
+  color:#111827;
+  margin:0;
+}
+.container { max-width:1000px; margin:20px auto; padding:18px; }
+
+/* navbar */
+.navbar {
+  background:#1e3a8a;
+  color:white;
+  padding:12px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.navbar .nav-title { font-weight:700; font-size:1.15rem; }
+.navbar .nav-links a { color:white; margin-left:16px; text-decoration:none; font-weight:600; }
+
+/* cards, buttons */
+.card { background:white; padding:14px; border-radius:8px; box-shadow:0 6px 18px rgba(6,11,20,0.04); margin-top:12px; }
+.btn { background:#2563eb; color:white; padding:8px 12px; border-radius:8px; border:none; cursor:pointer; }
+.btn-green { background:#10b981; color:white; padding:8px 12px; border-radius:8px; border:none; }
+.btn-small { padding:6px 10px; background:#2563eb; color:#fff; border-radius:6px; text-decoration:none; }
+
+/* tables */
+table { width:100%; border-collapse:collapse; margin-top:12px; background:white; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.03); }
+th, td { padding:12px; border-bottom:1px solid #eef2ff; text-align:left; }
+th { background:#2563eb; color:white; }
+
+/* badges */
+.badge-complete { color:#059669; font-weight:700; }
+.badge-progress { color:#2563eb; font-weight:700; }
+.badge-evaluated { color:#d97706; font-weight:700; }
+.badge-na { color:#6b7280; font-weight:600; }
+
+/* inputs */
+input[type="text"], input[type="number"], select, textarea {
+  width:100%; padding:8px; border-radius:8px; border:1px solid #e6eefc; box-sizing:border-box;
+}
+
+/* timeline item minor */
+.timeline-item { background:white; padding:12px; border-radius:8px; box-shadow:0 4px 8px rgba(0,0,0,0.03); margin-bottom:10px; }
+
+/* small helpers */
+.card small { color:#666; }

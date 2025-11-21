@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+
+  <!-- LEFT SIDE : PROJECTS -->
+  <div class="col-lg-8">
+    <h3>Your Projects</h3>
+
+    <div class="row">
+
+      {% for p in projects %}
+      <div class="col-md-6">
+        <div class="card mb-3 p-3">
+          <h5>{{ p['title'] }}</h5>
+
+          <p class="mb-1 small text-muted">ID: {{ p['project_id'] }}</p>
+          <p class="mb-1">Status: <strong>{{ p['status'] }}</strong></p>
+
+          <a href="{{ url_for('project_detail', proj_id=p['id']) }}"
+             class="btn btn-sm btn-outline-primary">
+             Open
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+
+      {% if not projects %}
+      <div class="col-12">
+        <div class="alert alert-info">
+          No projects found.
+          <a href="#" data-bs-toggle="modal" data-bs-target="#newProjectModal">
+            Create one
+          </a>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+  <!-- RIGHT SIDE : RECENT ACTIVITY -->
+  <div class="col-lg-4">
+    <h5>Recent Activity</h5>
+
+    {% if recent_activity %}
+    <ul class="list-group">
+      {% for a in recent_activity %}
+      <li class="list-group-item">
+        <div>{{ a['message'] }}</div>
+        <small class="text-muted">{{ a['created_on'] }}</small>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-muted">No recent activity.</p>
+    {% endif %}
+
+    <div class="mt-3">
+      <a href="{{ url_for('api_stats') }}" class="btn btn-outline-secondary btn-sm">
+        View API Stats (JSON)
+      </a>
+
+      {% if user.role == 'faculty' %}
+      <a href="{{ url_for('faculty_dashboard') }}" class="btn btn-outline-secondary btn-sm">
+        Faculty Dashboard
+      </a>
+      {% endif %}
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{% block title %}Project Portal{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+      /* ========== THEME VARIABLES ========== */
+      :root{
+        --bg: #f8fafc;
+        --card-bg: #ffffff;
+        --text: #0f172a;
+        --muted: #6b7280;
+        --primary: #2563eb;
+        --accent: #06b6d4;
+      }
+
+      [data-theme="dark"]{
+        --bg: #0b1220;
+        --card-bg: #071022;
+        --text: #e6eef8;
+        --muted: #a3b2c6;
+        --primary: #60a5fa;
+        --accent: #2dd4bf;
+      }
+
+      [data-theme="accent"]{
+        --bg: #eef2ff;
+        --card-bg: #ffffff;
+        --text: #0b1220;
+        --muted: #475569;
+        --primary: #7c3aed;
+        --accent: #06b6d4;
+      }
+
+      body{
+        background: var(--bg);
+        color: var(--text);
+        padding-top: 72px;
+        font-family: Inter, system-ui;
+      }
+    </style>
+    {% block head %}{% endblock %}
+  </head>
+
+  <body data-theme="{{ request.cookies.get('theme') or 'light' }}">
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg fixed-top bg-white shadow-sm">
+      <div class="container container-lg">
+
+        <a class="navbar-brand fw-bold" href="{{ url_for('home') }}">
+          <i class="bi bi-kanban-fill" style="color:var(--primary);"></i>
+          <span style="color:var(--text)">Project</span><span style="color:var(--primary)">Portal</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navMenu">
+          <ul class="navbar-nav ms-auto gap-3">
+
+            {% if user %}
+              {% if user.role == 'student' %}
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('student_dashboard') }}">
+                  <i class="bi bi-person-circle"></i> My Projects
+                </a>
+              </li>
+              {% endif %}
+
+              {% if user.role == 'faculty' %}
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('faculty_dashboard') }}">
+                  <i class="bi bi-easel2"></i> Faculty Dashboard
+                </a>
+              </li>
+              {% endif %}
+
+              <li class="nav-item">
+                <a class="nav-link text-danger" href="{{ url_for('logout') }}">
+                  <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+              </li>
+
+              <!-- THEME SWITCH -->
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                  <i class="bi bi-palette"></i>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item theme-switch" data-theme="light"><i class="bi bi-sun"></i> Light</a></li>
+                  <li><a class="dropdown-item theme-switch" data-theme="dark"><i class="bi bi-moon"></i> Dark</a></li>
+                  <li><a class="dropdown-item theme-switch" data-theme="accent"><i class="bi bi-droplet"></i> Accent</a></li>
+                </ul>
+              </li>
+
+            {% else %}
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Login</a></li>
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('register') }}">Register</a></li>
+            {% endif %}
+
+          </ul>
+        </div>
+
+      </div>
+    </nav>
+
+
+    <!-- FLASH MESSAGES -->
+    <div class="container mt-3">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="my-3">
+          {% for category, msg in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show">
+              {{ msg }}
+              <button class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endwith %}
+    </div>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="container mt-4">
+      {% block content %}{% endblock %}
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="text-center mt-5">
+      <small>© {{ current_year }} — Built for Hackathon</small>
+    </footer>
+
+
+    <!-- CREATE PROJECT MODAL -->
+    {% if user %}
+    <div class="modal fade" id="newProjectModal" tabindex="-1">
+      <div class="modal-dialog">
+        <form class="modal-content" method="POST" action="{{ url_for('register_project') }}">
+
+          <div class="modal-header">
+            <h5 class="modal-title">Create New Project</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+
+          <div class="modal-body">
+
+            <div class="mb-3">
+              <label>Project Title</label>
+              <input name="title" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+              <label>Team Members</label>
+              <textarea name="team" class="form-control"></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label>Guide Name</label>
+              <input name="guide" class="form-control">
+            </div>
+
+            <div class="mb-3">
+              <label>Department</label>
+              <input name="department" class="form-control">
+            </div>
+
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-primary">Create</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      document.querySelectorAll('.theme-switch').forEach(btn=>{
+        btn.addEventListener('click', (e)=>{
+          e.preventDefault();
+          const theme = btn.dataset.theme;
+          document.body.setAttribute('data-theme', theme);
+          document.cookie = "theme=" + theme + ";path=/;max-age=" + (60*60*24*365);
+        });
+      });
+    </script>
+
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Register — Project Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm p-4">
+      <h3 class="mb-4 text-center">Create Account</h3>
+
+      <!-- IMPORTANT: Action changed to send_otp -->
+      <form method="POST" action="{{ url_for('send_otp') }}">
+
+        <div class="mb-3">
+          <label class="form-label">Name</label>
+          <input type="text" name="name" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Role</label>
+          <select name="role" class="form-select" required>
+            <option value="student">Student</option>
+            <option value="faculty">Faculty</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">
+          Register & Send OTP
+        </button>
+
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

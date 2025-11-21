@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Project Summary</title></head>
+<body>
+  <h1>{{ project['title'] }}</h1>
+  <p>ID: {{ project['project_id'] }}</p>
+  <p>Guide: {{ project['guide'] }}</p>
+  <h3>Progress</h3>
+  <ul>
+    {% for m in progress %}
+      <li>{{ m['milestone'] }} — {{ m['status'] }}</li>
+    {% endfor %}
+  </ul>
+  <h3>Reports</h3>
+  <ul>
+    {% for r in reports %}
+      <li>{{ r['filename'] }}</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>

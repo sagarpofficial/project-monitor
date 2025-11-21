@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel{% endblock %}
+{% block content %}
+<h4>Users</h4>
+<table class="table">
+  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Verified</th></tr></thead>
+  <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u['name'] }}</td>
+        <td>{{ u['email'] }}</td>
+        <td>{{ u['role'] }}</td>
+        <td>{{ 'Yes' if u['is_verified'] else 'No' }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<hr>
+<h4>Projects</h4>
+<table class="table">
+  <thead><tr><th>Title</th><th>Project ID</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for p in projects %}
+      <tr>
+        <td>{{ p['title'] }}</td>
+        <td>{{ p['project_id'] }}</td>
+        <td>{{ p['status'] }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

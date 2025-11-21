@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Create Project{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="col-md-6 mx-auto">
+    <div class="card p-4 shadow-sm">
+
+      <h3 class="mb-3">Create New Project</h3>
+
+      <form method="POST" action="{{ url_for('register_project') }}">
+        
+        <div class="mb-3">
+          <label class="form-label">Project Title</label>
+          <input class="form-control" name="title" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Team Members</label>
+          <textarea class="form-control" name="team"></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Guide Name</label>
+          <input class="form-control" name="guide">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Department</label>
+          <input class="form-control" name="department">
+        </div>
+
+        <button class="btn btn-primary w-100">Create Project</button>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

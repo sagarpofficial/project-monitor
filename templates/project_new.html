@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Project: {{ project['title'] }}{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card p-3 mb-3">
+      <h4>{{ project['title'] }}</h4>
+      <p class="small text-muted">ID: {{ project['project_id'] }} | Dept: {{ project['department'] or 'N/A' }}</p>
+      <p>Guide: {{ project['guide'] or 'N/A' }}</p>
+      <p>Status: <strong>{{ project['status'] }}</strong></p>
+    </div>
+
+    <div class="card p-3 mb-3">
+      <h5>Milestones</h5>
+      <ul class="list-group mb-2">
+        {% for m in progress %}
+          <li class="list-group-item d-flex justify-content-between align-items-start">
+            <div>
+              <strong>{{ m['milestone'] }}</strong>
+              <div class="small text-muted">{{ m['note'] }}</div>
+            </div>
+            <form method="POST" action="{{ url_for('delete_progress', pid=m['id']) }}">
+              <button class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+      <form id="add-milestone" method="POST" action="{{ url_for('add_progress', proj_id=project['id']) }}">
+        <div class="input-group">
+          <input class="form-control" name="milestone" placeholder="New milestone" required>
+          <button class="btn btn-outline-primary">Add</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card p-3 mb-3">
+      <h5>Reports</h5>
+      <ul class="list-group mb-2">
+        {% for r in reports %}
+          <li class="list-group-item d-flex justify-content-between">
+            {{ r['filename'] }}
+            <div>
+              <a href="{{ url_for('uploaded_file', filename=r['filepath'].split('/')[-1]) }}" class="btn btn-sm btn-outline-secondary">Download</a>
+              <form class="d-inline" method="POST" action="{{ url_for('delete_report', rid=r['id']) }}">
+                <button class="btn btn-sm btn-danger">Delete</button>
+              </form>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+      <form method="POST" action="{{ url_for('upload_report', proj_id=project['id']) }}" enctype="multipart/form-data">
+        <div class="input-group">
+          <input type="file" name="report" class="form-control">
+          <button class="btn btn-primary">Upload</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card p-3">
+      <h5>Evaluation</h5>
+      {% if user and user.role == 'faculty' %}
+        <form method="POST" action="{{ url_for('evaluate_project', proj_id=project['id']) }}">
+          <div class="mb-2"><label>Marks</label><input class="form-control" name="marks" required></div>
+          <div class="mb-2"><label>Remarks</label><textarea class="form-control" name="remarks"></textarea></div>
+          <button class="btn btn-success">Submit Evaluation</button>
+        </form>
+      {% else %}
+        {% if evaluation %}
+          <div>Marks: <strong>{{ evaluation['marks'] }}</strong></div>
+          <div>Remarks: {{ evaluation['remarks'] }}</div>
+        {% else %}
+          <div class="text-muted">Waiting for faculty evaluation.</div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card p-3">
+      <h5>Actions</h5>
+      <a class="btn btn-outline-secondary w-100 mb-2" href="{{ url_for('export_project_pdf', proj_id=project['id']) }}">Export PDF</a>
+      <form method="POST" action="{{ url_for('update_status', proj_id=project['id']) }}">
+        <div class="mb-2">
+          <select name="status" class="form-select">
+            <option>Not Started</option>
+            <option>In Progress</option>
+            <option>Completed</option>
+            <option>Evaluated</option>
+          </select>
+        </div>
+        <button class="btn btn-outline-primary w-100">Update Status</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
